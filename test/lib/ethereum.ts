@@ -540,6 +540,8 @@ export type RpcTransactionReceipt = {
   transactionHash: string
   gasUsed: string
   effectiveGasPrice: string
+  // Morph only: L1 data fee paid on top of the execution fee.
+  l1Fee?: string
 }
 
 // All numeric fields are hex-encoded strings as returned by eth_getBlockByNumber.
