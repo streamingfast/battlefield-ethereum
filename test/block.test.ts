@@ -5,6 +5,7 @@ import { fetchFirehoseBlock, fetchFirehoseTransactionAndBlock } from "./lib/fire
 import {
   isSameAddress,
   knownExistingAddress,
+  morphFeeVaultAddress,
   systemAddress,
   systemBeaconRootsAddress,
   systemHistoryStorageAddress,
@@ -13,7 +14,7 @@ import { owner } from "./global"
 import { hexlify } from "ethers"
 import { toBigInt } from "./lib/numbers"
 import { BalanceChange_Reason, Block, Call } from "../pb/sf/ethereum/type/v2/type_pb"
-import { isArbitrum, isNetwork, isOpStack } from "./lib/network"
+import { isArbitrum, isNetwork, isNetworkOneOf, isOpStack } from "./lib/network"
 
 describe("Blocks", function () {
   it("Header corresponds to RPC", async function () {
@@ -160,7 +161,12 @@ describe("Blocks", function () {
     // transaction and only swept to the validator contract by the end-of-block deposit
     // system transaction, so REWARD_TRANSACTION_FEE is recorded for the system address,
     // never for the coinbase.
-    const feeRecipient = isNetwork("bnb-dev") ? "0xfffffffffffffffffffffffffffffffffffffffe" : coinbase
+    // Morph credits the fee to its fee vault; the block coinbase stays the zero address.
+    const feeRecipient = isNetwork("bnb-dev")
+      ? "0xfffffffffffffffffffffffffffffffffffffffe"
+      : isNetwork("morph-dev")
+        ? morphFeeVaultAddress
+        : coinbase
 
     // On PoA/PoS chains (geth-dev, reth-dev) the tip paid by each transaction is recorded as
     // REWARD_TRANSACTION_FEE inside that transaction's call balance changes (not at block level).
@@ -192,12 +198,15 @@ describe("Blocks", function () {
     const baseFeePerGas = BigInt(rpcBlock.baseFeePerGas ?? 0)
     const receipts = await mustGetRpcBlockReceipts(result.blockNumber)
 
-    // Arc credits the beneficiary the full effective gas price rather than burning the base
-    // fee (`reward_beneficiary` in arc-node `crates/evm/src/handler.rs`), so the reward is
-    // gasUsed × effectiveGasPrice with nothing subtracted.
-    const burnsBaseFee = !isNetwork("arc-dev")
+    // Arc and Morph credit the beneficiary the full effective gas price rather than burning the
+    // base fee. Morph additionally credits the L1 data fee to the fee vault.
+    const isMorph = isNetwork("morph-dev")
+    const burnsBaseFee = !isNetworkOneOf("arc-dev", "morph-dev")
     const expectedReward = receipts.reduce(
-      (sum, r) => sum + BigInt(r.gasUsed) * (BigInt(r.effectiveGasPrice) - (burnsBaseFee ? baseFeePerGas : 0n)),
+      (sum, r) =>
+        sum +
+        BigInt(r.gasUsed) * (BigInt(r.effectiveGasPrice) - (burnsBaseFee ? baseFeePerGas : 0n)) +
+        (isMorph ? BigInt(r.l1Fee ?? 0) : 0n),
       0n,
     )
 
