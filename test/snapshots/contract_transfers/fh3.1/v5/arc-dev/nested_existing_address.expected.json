@@ -44,14 +44,14 @@
         {
           "address": "821b55d8abe79bc98f05eb675fdc50dfe796b7ab",
           "reason": "REASON_TRANSFER",
-          "ordinal": "5",
+          "ordinal": "4",
           "oldValue": "01",
           "newValue": ""
         },
         {
           "address": "$contract",
           "reason": "REASON_TRANSFER",
-          "ordinal": "6",
+          "ordinal": "5",
           "newValue": "01",
           "oldValue": ""
         },
@@ -89,7 +89,7 @@
           "data": "0000000000000000000000000000000000000000000000000000000000000001",
           "index": 0,
           "blockIndex": 0,
-          "ordinal": "4"
+          "ordinal": "6"
         }
       ],
       "codeChanges": [],
@@ -122,14 +122,14 @@
         {
           "address": "$contract",
           "reason": "REASON_TRANSFER",
-          "ordinal": "9",
+          "ordinal": "8",
           "oldValue": "01",
           "newValue": ""
         },
         {
           "address": "$childContract",
           "reason": "REASON_TRANSFER",
-          "ordinal": "10",
+          "ordinal": "9",
           "newValue": "01",
           "oldValue": ""
         }
@@ -146,7 +146,7 @@
           "data": "0000000000000000000000000000000000000000000000000000000000000001",
           "index": 1,
           "blockIndex": 1,
-          "ordinal": "8"
+          "ordinal": "10"
         }
       ],
       "codeChanges": [],
@@ -179,14 +179,14 @@
         {
           "address": "$childContract",
           "reason": "REASON_TRANSFER",
-          "ordinal": "13",
+          "ordinal": "12",
           "oldValue": "01",
           "newValue": ""
         },
         {
           "address": "d549d2fd4b177767b84ab2fd17423cee1cf1d7bd",
           "reason": "REASON_TRANSFER",
-          "ordinal": "14",
+          "ordinal": "13",
           "oldValue": "",
           "newValue": "01"
         }
@@ -203,7 +203,7 @@
           "data": "0000000000000000000000000000000000000000000000000000000000000001",
           "index": 2,
           "blockIndex": 2,
-          "ordinal": "12"
+          "ordinal": "14"
         }
       ],
       "codeChanges": [],
@@ -236,7 +236,7 @@
         "data": "0000000000000000000000000000000000000000000000000000000000000001",
         "index": 0,
         "blockIndex": 0,
-        "ordinal": "4"
+        "ordinal": "6"
       },
       {
         "address": "fffffffffffffffffffffffffffffffffffffffe",
@@ -248,7 +248,7 @@
         "data": "0000000000000000000000000000000000000000000000000000000000000001",
         "index": 1,
         "blockIndex": 1,
-        "ordinal": "8"
+        "ordinal": "10"
       },
       {
         "address": "fffffffffffffffffffffffffffffffffffffffe",
@@ -260,7 +260,7 @@
         "data": "0000000000000000000000000000000000000000000000000000000000000001",
         "index": 2,
         "blockIndex": 2,
-        "ordinal": "12"
+        "ordinal": "14"
       }
     ]
   }

@@ -146,14 +146,14 @@
         {
           "address": "$wallet1",
           "reason": "REASON_TRANSFER",
-          "ordinal": "12",
+          "ordinal": "11",
           "oldValue": "01",
           "newValue": ""
         },
         {
           "address": "$wallet2",
           "reason": "REASON_TRANSFER",
-          "ordinal": "13",
+          "ordinal": "12",
           "oldValue": "",
           "newValue": "01"
         }
@@ -170,7 +170,7 @@
           "data": "0000000000000000000000000000000000000000000000000000000000000001",
           "index": 0,
           "blockIndex": 0,
-          "ordinal": "11"
+          "ordinal": "13"
         }
       ],
       "codeChanges": [],
@@ -256,7 +256,7 @@
         "data": "0000000000000000000000000000000000000000000000000000000000000001",
         "index": 0,
         "blockIndex": 0,
-        "ordinal": "11"
+        "ordinal": "13"
       }
     ]
   }

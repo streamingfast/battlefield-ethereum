@@ -44,14 +44,14 @@
         {
           "address": "$suicidal2Contract",
           "reason": "REASON_SUICIDE_WITHDRAW",
-          "ordinal": "4",
+          "ordinal": "5",
           "oldValue": "01",
           "newValue": ""
         },
         {
           "address": "821b55d8abe79bc98f05eb675fdc50dfe796b7ab",
           "reason": "REASON_SUICIDE_REFUND",
-          "ordinal": "5",
+          "ordinal": "6",
           "oldValue": "",
           "newValue": "01"
         },
@@ -89,7 +89,7 @@
           "data": "0000000000000000000000000000000000000000000000000000000000000001",
           "index": 0,
           "blockIndex": 0,
-          "ordinal": "6"
+          "ordinal": "4"
         }
       ],
       "codeChanges": [],
@@ -120,7 +120,7 @@
         "data": "0000000000000000000000000000000000000000000000000000000000000001",
         "index": 0,
         "blockIndex": 0,
-        "ordinal": "6"
+        "ordinal": "4"
       }
     ]
   }

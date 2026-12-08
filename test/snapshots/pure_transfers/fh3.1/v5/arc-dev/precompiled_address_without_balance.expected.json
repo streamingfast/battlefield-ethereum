@@ -44,14 +44,14 @@
         {
           "address": "821b55d8abe79bc98f05eb675fdc50dfe796b7ab",
           "reason": "REASON_TRANSFER",
-          "ordinal": "5",
+          "ordinal": "4",
           "oldValue": "01",
           "newValue": ""
         },
         {
           "address": "$precompileAddress",
           "reason": "REASON_TRANSFER",
-          "ordinal": "6",
+          "ordinal": "5",
           "newValue": "01",
           "oldValue": ""
         },
@@ -89,7 +89,7 @@
           "data": "0000000000000000000000000000000000000000000000000000000000000001",
           "index": 0,
           "blockIndex": 0,
-          "ordinal": "4"
+          "ordinal": "6"
         }
       ],
       "codeChanges": [],
@@ -122,7 +122,7 @@
         "data": "0000000000000000000000000000000000000000000000000000000000000001",
         "index": 0,
         "blockIndex": 0,
-        "ordinal": "4"
+        "ordinal": "6"
       }
     ]
   }

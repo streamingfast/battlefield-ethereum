@@ -26,6 +26,7 @@
 
 ### Changed
 
+- `arc-dev` snapshots record the ordinals of the Firehose tracer built on reth 2.8.1: an EIP-7708 `Transfer` log (from `0xff…fe`) now follows the `REASON_TRANSFER` balance changes of the transfer it describes (Geth's effects-then-event order) instead of preceding them. 17 snapshots change, by their `ordinal` values only. Traces from earlier Arc tracer versions differ in those ordinals.
 - `monad-dev` runs the `v0.16.6-fh3.1` images of `monad-execution`, `monad-node`, `monad-rpc` and `monad-firehose-tracer`.
 - The `Compare blocks` test counts the blocks whose differences are all accepted as compared, on every network instead of Monad only. On `base-devnet` every block has deposits with a Jovian data availability footprint, and on `op-reth-devnet` the op-reth sequencer reports one on every receipt, deposits included, so no block is identical on either.
 - The reth-bsc launcher (`run_firehose_reth_bsc.sh`) also sets `FORCE_FINALITY_AFTER_BLOCKS=10`. reth-bsc reports no finality on the dockerized BSC miner either, so `Compare blocks` reached only block 46 of 190 before its 60-second timeout. It now compares every block in about 7 seconds.
