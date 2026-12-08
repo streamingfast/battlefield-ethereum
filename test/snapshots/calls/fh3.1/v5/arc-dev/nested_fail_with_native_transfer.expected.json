@@ -44,14 +44,14 @@
         {
           "address": "821b55d8abe79bc98f05eb675fdc50dfe796b7ab",
           "reason": "REASON_TRANSFER",
-          "ordinal": "5",
+          "ordinal": "4",
           "oldValue": "03",
           "newValue": ""
         },
         {
           "address": "$transfers",
           "reason": "REASON_TRANSFER",
-          "ordinal": "6",
+          "ordinal": "5",
           "newValue": "03",
           "oldValue": ""
         },
@@ -89,7 +89,7 @@
           "data": "0000000000000000000000000000000000000000000000000000000000000003",
           "index": 0,
           "blockIndex": 0,
-          "ordinal": "4"
+          "ordinal": "6"
         }
       ],
       "codeChanges": [],
@@ -122,14 +122,14 @@
         {
           "address": "$transfers",
           "reason": "REASON_TRANSFER",
-          "ordinal": "9",
+          "ordinal": "8",
           "oldValue": "02",
           "newValue": ""
         },
         {
           "address": "$childContract",
           "reason": "REASON_TRANSFER",
-          "ordinal": "10",
+          "ordinal": "9",
           "newValue": "02",
           "oldValue": ""
         }
@@ -146,7 +146,7 @@
           "data": "0000000000000000000000000000000000000000000000000000000000000002",
           "index": 1,
           "blockIndex": 0,
-          "ordinal": "8"
+          "ordinal": "10"
         }
       ],
       "codeChanges": [],
@@ -179,14 +179,14 @@
         {
           "address": "$childContract",
           "reason": "REASON_TRANSFER",
-          "ordinal": "13",
+          "ordinal": "12",
           "oldValue": "02",
           "newValue": ""
         },
         {
           "address": "$randomAddress5",
           "reason": "REASON_TRANSFER",
-          "ordinal": "14",
+          "ordinal": "13",
           "newValue": "02",
           "oldValue": ""
         }
@@ -203,7 +203,7 @@
           "data": "0000000000000000000000000000000000000000000000000000000000000002",
           "index": 2,
           "blockIndex": 0,
-          "ordinal": "12"
+          "ordinal": "14"
         }
       ],
       "codeChanges": [],
@@ -265,14 +265,14 @@
         {
           "address": "$transfers",
           "reason": "REASON_TRANSFER",
-          "ordinal": "21",
+          "ordinal": "20",
           "oldValue": "01",
           "newValue": ""
         },
         {
           "address": "$childContract",
           "reason": "REASON_TRANSFER",
-          "ordinal": "22",
+          "ordinal": "21",
           "newValue": "01",
           "oldValue": ""
         }
@@ -289,7 +289,7 @@
           "data": "0000000000000000000000000000000000000000000000000000000000000001",
           "index": 3,
           "blockIndex": 1,
-          "ordinal": "20"
+          "ordinal": "22"
         }
       ],
       "codeChanges": [],
@@ -322,14 +322,14 @@
         {
           "address": "$childContract",
           "reason": "REASON_TRANSFER",
-          "ordinal": "25",
+          "ordinal": "24",
           "oldValue": "01",
           "newValue": ""
         },
         {
           "address": "$randomAddress5",
           "reason": "REASON_TRANSFER",
-          "ordinal": "26",
+          "ordinal": "25",
           "newValue": "01",
           "oldValue": ""
         }
@@ -346,7 +346,7 @@
           "data": "0000000000000000000000000000000000000000000000000000000000000001",
           "index": 4,
           "blockIndex": 2,
-          "ordinal": "24"
+          "ordinal": "26"
         }
       ],
       "codeChanges": [],
@@ -379,7 +379,7 @@
         "data": "0000000000000000000000000000000000000000000000000000000000000003",
         "index": 0,
         "blockIndex": 0,
-        "ordinal": "4"
+        "ordinal": "6"
       },
       {
         "address": "fffffffffffffffffffffffffffffffffffffffe",
@@ -391,7 +391,7 @@
         "data": "0000000000000000000000000000000000000000000000000000000000000001",
         "index": 3,
         "blockIndex": 1,
-        "ordinal": "20"
+        "ordinal": "22"
       },
       {
         "address": "fffffffffffffffffffffffffffffffffffffffe",
@@ -403,7 +403,7 @@
         "data": "0000000000000000000000000000000000000000000000000000000000000001",
         "index": 4,
         "blockIndex": 2,
-        "ordinal": "24"
+        "ordinal": "26"
       }
     ]
   }
