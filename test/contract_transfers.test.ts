@@ -136,6 +136,13 @@ describe("Contract transfers", function () {
     const gasRefundChanges = rootCall.balanceChanges.filter((bc) => bc.reason === BalanceChange_Reason.GAS_REFUND)
 
     expect(gasBuyChanges).to.have.length(1, "must have exactly one REASON_GAS_BUY balance change")
+    // Base bills the whole gas limit since Everest (gas used equals the gas limit), so it has no
+    // gas refund to check against.
+    if (isNetwork("base-devnet")) {
+      expect(gasRefundChanges).to.have.length(0, "must have no REASON_GAS_REFUND balance change")
+      return
+    }
+
     expect(gasRefundChanges).to.have.length(1, "must have exactly one REASON_GAS_REFUND balance change")
 
     const gasBuyChange = gasBuyChanges[0]

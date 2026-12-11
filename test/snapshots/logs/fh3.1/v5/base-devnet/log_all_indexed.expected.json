@@ -6,7 +6,7 @@
   "v": "",
   "r": "",
   "s": "",
-  "gasUsed": "23307",
+  "gasUsed": "900000",
   "type": "TRX_TYPE_LEGACY",
   "accessList": [],
   "index": "$index",
@@ -15,7 +15,7 @@
   "returnData": "",
   "publicKey": "",
   "beginOrdinal": "0",
-  "endOrdinal": "10",
+  "endOrdinal": "9",
   "status": "SUCCEEDED",
   "calls": [
     {
@@ -42,11 +42,11 @@
           "newValue": "01"
         },
         {
-          "address": "821b55d8abe79bc98f05eb675fdc50dfe796b7ab",
-          "reason": "REASON_GAS_REFUND",
+          "address": "$coinbase",
+          "reason": "REASON_REWARD_TRANSACTION_FEE",
           "ordinal": "6",
           "oldValue": "",
-          "newValue": "8c28a4cbe4aa00"
+          "newValue": "01"
         },
         {
           "address": "$coinbase",
@@ -59,13 +59,6 @@
           "address": "$coinbase",
           "reason": "REASON_REWARD_TRANSACTION_FEE",
           "ordinal": "8",
-          "oldValue": "",
-          "newValue": "01"
-        },
-        {
-          "address": "$coinbase",
-          "reason": "REASON_REWARD_TRANSACTION_FEE",
-          "ordinal": "9",
           "oldValue": "",
           "newValue": "01"
         }
