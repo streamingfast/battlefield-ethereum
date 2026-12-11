@@ -26,6 +26,8 @@
 
 ### Changed
 
+- `base-devnet` snapshots and the `Gas refund pre transfer` check follow Base `v1.7.0` (Everest gas-limit billing): `gasUsed` equals the gas limit, the sender has no `GAS_REFUND` balance change, later ordinals shift down by one, and the EIP-8130 snapshots carry the new Base transaction intrinsic gas. The suite needs a `base-reth-node` and a sequencer image (`BASE_NODE_IMAGE=ghcr.io/base/node:v1.7.0`) from `v1.7.0`.
+- The EIP-8130 test transactions are signed over the `0x7900` sender domain, as `v1.7.0` requires, instead of `0x79`.
 - `arc-dev` snapshots record the ordinals of the Firehose tracer built on reth 2.8.1: an EIP-7708 `Transfer` log (from `0xff…fe`) now follows the `REASON_TRANSFER` balance changes of the transfer it describes (Geth's effects-then-event order) instead of preceding them. 17 snapshots change, by their `ordinal` values only. Traces from earlier Arc tracer versions differ in those ordinals.
 - `monad-dev` runs the `v0.16.6-fh3.1` images of `monad-execution`, `monad-node`, `monad-rpc` and `monad-firehose-tracer`.
 - The `Compare blocks` test counts the blocks whose differences are all accepted as compared, on every network instead of Monad only. On `base-devnet` every block has deposits with a Jovian data availability footprint, and on `op-reth-devnet` the op-reth sequencer reports one on every receipt, deposits included, so no block is identical on either.

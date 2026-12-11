@@ -53,6 +53,9 @@ const ACTIVATION_ADMIN_KEY = "0x8b3a350cf5c34c9194ca85829a2df0ec3153be0318b5e2d3
 
 const NONCE_MANAGER = "0x813000000000000000000000000000000000aa01"
 const EIP8130_TX_TYPE = "0x79"
+// Domain of the sender signature hash, keccak256(0x7900 || rlp(fields)): a two-byte sub-prefix of
+// the transaction type so a signature over a transaction hash is never a valid sender signature.
+const EIP8130_SENDER_SIGNATURE_DOMAIN = "0x7900"
 
 const registry = new Interface([
   "function activate(bytes32 feature)",
@@ -479,7 +482,7 @@ async function sendEip8130(phases: Eip8130Call[][]): Promise<{
     "0x", // metadata
     "0x", // payer, none when the sender pays
   ]
-  const signingHash = keccak256(concat([EIP8130_TX_TYPE, encodeRlp(fields)]))
+  const signingHash = keccak256(concat([EIP8130_SENDER_SIGNATURE_DOMAIN, encodeRlp(fields)]))
 
   // The signature is part of the transaction's input, whose zero bytes cost less gas: a new sender
   // is drawn until its signature has none, so the gas used is the same every run.
