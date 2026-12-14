@@ -45,9 +45,7 @@ describe("Prague", function () {
 
   before(async function () {
     const rpcBlock = await mustGetRpcBlock("latest")
-    // Morph supports EIP-7702 but its headers carry no requestsHash, which is what the block-based
-    // Prague detection looks for.
-    if (!isBlockOnPragueOrLater(rpcBlock) && !isNetwork("morph-dev")) {
+    if (!isBlockOnPragueOrLater(rpcBlock)) {
       this.skip()
     }
 

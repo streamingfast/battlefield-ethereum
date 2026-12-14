@@ -1,4 +1,5 @@
 import { RpcBlock } from "./ethereum"
+import { isNetwork } from "./network"
 
 // This is not an exhaustive list of EIPs, just the ones we need to know about. I usually refer
 // to https://github.com/ethereum/execution-spec-tests/releases for the list of EIPs found for
@@ -109,6 +110,12 @@ export function isBlockOnCancunOrLater(block: RpcBlock | undefined): boolean {
 }
 
 export function isBlockOnPragueOrLater(block: RpcBlock | undefined): boolean {
+  // Morph supports EIP-7702 from genesis but its headers carry no requestsHash, which is what the
+  // block-based Prague detection of `inferEIPsFromBlock` looks for.
+  if (isNetwork("morph-dev")) {
+    return true
+  }
+
   return isEIPActive(inferEIPsFromBlock(block), "eip2935")
 }
 

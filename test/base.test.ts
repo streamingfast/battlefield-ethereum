@@ -1,7 +1,6 @@
 import { expect } from "chai"
 import {
   AbiCoder,
-  BytesLike,
   Interface,
   Signature,
   Wallet,
@@ -11,12 +10,12 @@ import {
   hexlify,
   id,
   keccak256,
-  toBeArray,
   toBigInt,
 } from "ethers"
 import hre from "hardhat"
 import { owner, ownerAddress, LogsFactory } from "./global"
-import { defaultGasPrice, deployContract, sendEth } from "./lib/ethereum"
+import { defaultGasPrice, deployContract, sendEth, sendRawTransactionAndWait } from "./lib/ethereum"
+import { rlpInt } from "./lib/rlp"
 import { waitForTransaction } from "./lib/ethers"
 import { fetchFirehoseBlock, fetchFirehoseBlockTimeMs, fetchFirehoseTransactionAndBlock } from "./lib/firehose"
 import { knownExistingAddress } from "./lib/addresses"
@@ -492,18 +491,9 @@ async function sendEip8130(phases: Eip8130Call[][]): Promise<{
   await sendEth(owner, sender.address, eth(1))
 
   const raw = concat([EIP8130_TX_TYPE, encodeRlp([...fields, signature.serialized, "0x"])])
-  const hash = await provider.send("eth_sendRawTransaction", [raw])
+  const receipt = await sendRawTransactionAndWait(raw)
+  const hash = receipt.hash
   expect(hash).to.equal(keccak256(raw))
-
-  const deadline = Date.now() + 30_000
-  let receipt: { blockHash: string; blockNumber: string } | null = null
-  while (receipt === null) {
-    if (Date.now() > deadline) {
-      throw new Error(`EIP-8130 transaction ${hash} not mined within 30s`)
-    }
-    await new Promise((resolve) => setTimeout(resolve, 200))
-    receipt = await provider.send("eth_getTransactionReceipt", [hash])
-  }
 
   const block = await fetchFirehoseBlock({ hash: receipt.blockHash, num: BigInt(receipt.blockNumber) })
   const trace = block.transactionTraces.find((trx) => hexlify(trx.hash) === hash)
@@ -516,8 +506,4 @@ async function sendEip8130(phases: Eip8130Call[][]): Promise<{
     block,
     vars: { $sender: sender.address.toLowerCase().slice(2), $signature: signature.serialized.slice(2) },
   }
-}
-
-function rlpInt(value: bigint | number): BytesLike {
-  return hexlify(toBeArray(value))
 }

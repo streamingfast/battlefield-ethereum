@@ -1,11 +1,12 @@
 import { expect } from "chai"
-import { Authorization, Wallet, concat, encodeRlp, getBytes, hexlify, keccak256, toBeArray, toUtf8Bytes } from "ethers"
+import { Wallet, concat, getBytes, hexlify, toUtf8Bytes } from "ethers"
 import hre from "hardhat"
 import { deployContract, koContractCall, sendEth } from "./lib/ethereum"
 import { fetchFirehoseTransactionAndBlock } from "./lib/firehose"
+import { balanceChangesByReason, sendRawAndFetchTrace, signMorphTx } from "./lib/morph"
 import { isNetwork } from "./lib/network"
 import { toBigInt } from "./lib/numbers"
-import { isSameAddress, morphFeeVaultAddress } from "./lib/addresses"
+import { isSameAddress, morphFeeTokenAddress, morphFeeVaultAddress } from "./lib/addresses"
 import { eth } from "./lib/money"
 import { owner, SuicidalFactory } from "./global"
 import {
@@ -14,106 +15,6 @@ import {
   TransactionTrace_Type,
   TransactionTraceStatus,
 } from "../pb/sf/ethereum/type/v2/type_pb"
-
-function rlpUint(value: bigint | number): string {
-  const v = BigInt(value)
-  return v === 0n ? "0x" : hexlify(toBeArray(v))
-}
-
-function rlpAuth(auth: Authorization): string[] {
-  return [
-    rlpUint(auth.chainId),
-    auth.address,
-    rlpUint(auth.nonce),
-    rlpUint(auth.signature.yParity),
-    rlpUint(BigInt(auth.signature.r)),
-    rlpUint(BigInt(auth.signature.s)),
-  ]
-}
-
-interface MorphTxParams {
-  version: 1 | 2
-  chainId: bigint
-  nonce: number
-  maxPriorityFeePerGas: bigint
-  maxFeePerGas: bigint
-  gasLimit: bigint
-  to: string
-  value: bigint
-  data?: string
-  feeTokenId?: number
-  feeLimit?: bigint
-  reference?: string
-  memo?: Uint8Array
-  authorizationList?: Authorization[]
-}
-
-function signMorphTx(wallet: Wallet, params: MorphTxParams): string {
-  const commonFields: any[] = [
-    rlpUint(params.chainId),
-    rlpUint(params.nonce),
-    rlpUint(params.maxPriorityFeePerGas),
-    rlpUint(params.maxFeePerGas),
-    rlpUint(params.gasLimit),
-    params.to,
-    rlpUint(params.value),
-    params.data ?? "0x",
-    [], // accessList
-    rlpUint(params.feeTokenId ?? 0),
-    rlpUint(params.feeLimit ?? 0n),
-  ]
-
-  const reference = params.reference ?? "0x"
-  const memo = params.memo ? hexlify(params.memo) : "0x"
-  const auths = (params.authorizationList ?? []).map(rlpAuth)
-
-  const sigHashFields: any[] = [...commonFields, rlpUint(params.version), reference, memo]
-  if (params.version === 2) {
-    sigHashFields.push(auths)
-  }
-
-  const sigHash = keccak256(concat(["0x7f", encodeRlp(sigHashFields)]))
-  const sig = wallet.signingKey.sign(sigHash)
-
-  const wireFields: any[] = [...commonFields, reference, memo]
-  if (params.version === 2) {
-    wireFields.push(auths)
-  }
-  wireFields.push(rlpUint(sig.yParity), rlpUint(BigInt(sig.r)), rlpUint(BigInt(sig.s)))
-
-  const versionByte = params.version === 1 ? "0x01" : "0x02"
-  return concat(["0x7f", versionByte, encodeRlp(wireFields)])
-}
-
-async function sendRawAndFetchTrace(rawTx: string) {
-  const txHash: string = await hre.ethers.provider.send("eth_sendRawTransaction", [rawTx])
-  const deadline = Date.now() + 30_000
-  let receipt: { blockNumber: string; blockHash: string } | null = null
-  while (Date.now() < deadline) {
-    receipt = await hre.ethers.provider.send("eth_getTransactionReceipt", [txHash])
-    if (receipt) {
-      break
-    }
-    await new Promise((resolve) => setTimeout(resolve, 100))
-  }
-  expect(receipt, `missing receipt for ${txHash}`).to.not.be.null
-  return fetchFirehoseTransactionAndBlock({
-    hash: txHash,
-    blockNumber: Number(BigInt(receipt!.blockNumber)),
-    blockHash: receipt!.blockHash,
-  })
-}
-
-function balanceDeltas(trace: TransactionTrace, reason: BalanceChange_Reason) {
-  return trace.calls
-    .flatMap((call) => call.balanceChanges)
-    .filter((change) => change.reason === reason)
-    .map((change) => ({
-      address: hexlify(change.address),
-      oldValue: toBigInt(change.oldValue),
-      newValue: toBigInt(change.newValue),
-    }))
-}
 
 // Morph-specific behaviors, checked with assertions instead of snapshots.
 describe("Morph", function () {
@@ -197,17 +98,17 @@ describe("Morph", function () {
     const price = toBigInt(trace.gasPrice)
     const gasUsed = trace.gasUsed
 
-    const gasBuy = balanceDeltas(trace, BalanceChange_Reason.GAS_BUY)
+    const gasBuy = balanceChangesByReason(trace, BalanceChange_Reason.GAS_BUY)
     expect(gasBuy).to.have.length(1)
     expect(isSameAddress(gasBuy[0].address, sender.address)).to.equal(true)
     expect(gasBuy[0].oldValue - gasBuy[0].newValue).to.equal(gasLimit * price)
 
-    const gasRefund = balanceDeltas(trace, BalanceChange_Reason.GAS_REFUND)
+    const gasRefund = balanceChangesByReason(trace, BalanceChange_Reason.GAS_REFUND)
     expect(gasRefund).to.have.length(1)
     expect(isSameAddress(gasRefund[0].address, sender.address)).to.equal(true)
     expect(gasRefund[0].newValue - gasRefund[0].oldValue).to.equal((gasLimit - gasUsed) * price)
 
-    const reward = balanceDeltas(trace, BalanceChange_Reason.REWARD_TRANSACTION_FEE)
+    const reward = balanceChangesByReason(trace, BalanceChange_Reason.REWARD_TRANSACTION_FEE)
     expect(reward).to.have.length(1)
     expect(isSameAddress(reward[0].address, morphFeeVaultAddress)).to.equal(true)
     // Morph does not burn the base fee; fee vault receives full gasUsed * effectiveGasPrice.
@@ -300,7 +201,6 @@ describe("Morph", function () {
   })
 
   it("MorphTx paying ERC-20 token fee wraps fee deduction, main call, and fee refund", async function () {
-    const morphFeeTokenAddress = "0x5300000000000000000000000000000000000022"
     const sender = new Wallet(morphSenderKey, hre.ethers.provider)
     const chainId = (await hre.ethers.provider.getNetwork()).chainId
     const nonce = await sender.getNonce()
@@ -326,9 +226,9 @@ describe("Morph", function () {
     expect(trace.morphTrxInput?.feeTokenId).to.equal(1)
 
     // Token-fee MorphTx moves no native ETH for gas.
-    expect(balanceDeltas(trace, BalanceChange_Reason.GAS_BUY)).to.be.empty
-    expect(balanceDeltas(trace, BalanceChange_Reason.GAS_REFUND)).to.be.empty
-    expect(balanceDeltas(trace, BalanceChange_Reason.REWARD_TRANSACTION_FEE)).to.be.empty
+    expect(balanceChangesByReason(trace, BalanceChange_Reason.GAS_BUY)).to.be.empty
+    expect(balanceChangesByReason(trace, BalanceChange_Reason.GAS_REFUND)).to.be.empty
+    expect(balanceChangesByReason(trace, BalanceChange_Reason.REWARD_TRANSACTION_FEE)).to.be.empty
 
     // Option B call layout: [synthetic root, fee_deduction, main_call, fee_refund]
     expect(trace.calls).to.have.length(4)
@@ -365,7 +265,6 @@ describe("Morph", function () {
   })
 
   it("MorphTx paying ERC-20 token fee whose main call reverts keeps fee Transfer logs and state", async function () {
-    const morphFeeTokenAddress = "0x5300000000000000000000000000000000000022"
     const sender = new Wallet(morphSenderKey, hre.ethers.provider)
     const chainId = (await hre.ethers.provider.getNetwork()).chainId
     const nonce = await sender.getNonce()
