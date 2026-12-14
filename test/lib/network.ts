@@ -34,7 +34,7 @@ export function isNetworkStartsWith(prefixes: string[]): boolean {
 // transaction arrives. Nothing moves forward on those chains (block production, and with it
 // Firehose readiness and finality) unless the test suite keeps sending transactions.
 export function isMineOnDemand(): boolean {
-  return isNetworkOneOf("geth-dev", "reth-dev", "arbitrum-nitro-dev")
+  return isNetworkOneOf("geth-dev", "reth-dev", "morph-dev", "arbitrum-nitro-dev")
 }
 
 // Returns true on OP Stack networks. Their transactions pay fees to several vaults, and their

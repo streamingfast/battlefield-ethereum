@@ -133,7 +133,7 @@ export async function fetchFirehoseBlockTimeMs(tag: { hash: string; num: number 
 }
 
 export async function fetchFirehoseTransactionAndBlock(
-  receipt: TransactionReceipt,
+  receipt: Pick<TransactionReceipt, "hash" | "blockHash" | "blockNumber">,
 ): Promise<{ block: Block; trace: TransactionTrace }> {
   const block = await fetchFirehoseBlock({ hash: receipt.blockHash, num: receipt.blockNumber })
 

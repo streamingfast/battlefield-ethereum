@@ -540,6 +540,8 @@ export type RpcTransactionReceipt = {
   transactionHash: string
   gasUsed: string
   effectiveGasPrice: string
+  // Morph only: L1 data fee paid on top of the execution fee.
+  l1Fee?: string
 }
 
 // All numeric fields are hex-encoded strings as returned by eth_getBlockByNumber.
@@ -555,4 +557,31 @@ export function getBalance(address: string): Promise<BigInt> {
   debug("Balance of %s is %s", address, balance.toString())
 
   return balance
+}
+
+/**
+ * Submits an already signed raw transaction, for the kinds ethers cannot sign itself (EIP-8130, MorphTx),
+ * and waits until it is mined. Returns what is needed to find it in Firehose.
+ */
+export async function sendRawTransactionAndWait(
+  rawTx: string,
+  timeoutMs = 30_000,
+): Promise<{ hash: string; blockHash: string; blockNumber: number }> {
+  const hash: string = await hre.ethers.provider.send("eth_sendRawTransaction", [rawTx])
+
+  const deadline = Date.now() + timeoutMs
+  while (true) {
+    const receipt: { blockHash: string; blockNumber: string } | null = await hre.ethers.provider.send(
+      "eth_getTransactionReceipt",
+      [hash],
+    )
+    if (receipt !== null) {
+      return { hash, blockHash: receipt.blockHash, blockNumber: Number(BigInt(receipt.blockNumber)) }
+    }
+
+    if (Date.now() > deadline) {
+      throw new Error(`Transaction ${hash} not mined within ${timeoutMs / 1000}s`)
+    }
+    await new Promise((resolve) => setTimeout(resolve, 100))
+  }
 }

@@ -38,6 +38,12 @@ export const randomAddress5Hex = randomAddress5.slice(2)
 
 // System Contracts
 
+// Morph fee vault configured in scripts/morph_dev/genesis.json (same address as Morph mainnet).
+// Morph credits transaction fees to it while the block coinbase stays the zero address.
+export const morphFeeVaultAddress = getAddress("0x530000000000000000000000000000000000000a")
+// ERC-20 registered as fee token id 1 in scripts/morph_dev/genesis.json.
+export const morphFeeTokenAddress = getAddress("0x5300000000000000000000000000000000000022")
+
 /** SystemAddress is where the system-transaction is sent from as per EIP-4788 */
 export const systemAddress = getAddress("0xfffffffffffffffffffffffffffffffffffffffe")
 /** SystemAddress is where the system-transaction is sent from as per EIP-4788 */

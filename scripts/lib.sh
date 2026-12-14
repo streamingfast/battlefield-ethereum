@@ -15,6 +15,7 @@ seid="${SEID_BINARY:-seid}"
 bor="${BOR_BINARY:-bor}"
 reth="${RETH_BINARY:-reth}"
 reth_bsc="${RETH_BSC_BINARY:-reth-bsc}"
+morph_reth="${MORPH_RETH_BINARY:-morph-reth}"
 op_node="${OP_NODE_BINARY:-op-node}"
 op_geth="${OP_GETH_BINARY:-op-geth}"
 op_reth="${OP_RETH_BINARY:-op-reth}"
@@ -199,6 +200,19 @@ check_reth_bsc() {
         echo "firehose/0.1.x)."
         exit 1
     fi
+}
+
+check_morph_reth() {
+  if ! command -v "$morph_reth" &> /dev/null; then
+    echo "The '$morph_reth' binary could not be found. Build the Firehose-enabled Morph Reth"
+    echo "(streamingfast/morph-reth) and place it on your PATH as 'morph-reth', or set"
+    echo "MORPH_RETH_BINARY=/path/to/morph-reth."
+    exit 1
+  fi
+  if ! "$morph_reth" node --help | grep -q -- "--no-firehose"; then
+    echo "Your '$morph_reth' binary has no '--no-firehose' flag, it is not a Firehose-instrumented build"
+    exit 1
+  fi
 }
 
 check_arc_node() {

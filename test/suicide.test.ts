@@ -64,7 +64,13 @@ describe("Suicide", function () {
 
   let callsGasLimit: number
 
-  before(async () => {
+  before(async function () {
+    // Morph disables SELFDESTRUCT, so none of these Ethereum scenarios apply; test/morph.test.ts
+    // checks how the rejected opcode is traced instead.
+    if (isNetwork("morph-dev")) {
+      this.skip()
+    }
+
     // Computed here rather than at describe scope: dynamicGasLimit's Amsterdam-awareness reads
     // chainStaticInfo, which is only populated once the global before() hook (in global.ts) has
     // run, and describe-body code executes during mocha's collection phase, before any hook does.
@@ -409,8 +415,9 @@ describe("Suicide - EIP-8246", function () {
     }
 
     // Arc rejects a SELFDESTRUCT whose beneficiary is the contract itself while it holds a balance,
-    // reverting the transaction, so there is no balance burn or keep to observe there.
-    if (isNetwork("arc-dev")) {
+    // reverting the transaction, so there is no balance burn or keep to observe there. Morph
+    // disables SELFDESTRUCT altogether (covered by test/morph.test.ts).
+    if (isNetworkOneOf("arc-dev", "morph-dev")) {
       this.skip()
     }
 

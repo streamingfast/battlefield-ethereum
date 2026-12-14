@@ -50,6 +50,7 @@ const config: HardhatUserConfig = {
     "polygon-dev": firehoseNetwork([]),
     "world-chain-devnet": { ...firehoseNetwork([]), url: worldChainDevnetUrl() },
     "reth-dev": { ...firehoseNetwork([]), url: "http://127.0.0.1:9545" },
+    "morph-dev": { ...firehoseNetwork([]), url: "http://127.0.0.1:9545" },
     "reth-devnet": { ...firehoseNetwork([]), url: "http://127.0.0.1:8545" },
   },
 
