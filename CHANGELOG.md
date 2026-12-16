@@ -52,6 +52,8 @@
 
 ### Fixed
 
+- Hardhat failed to load `hardhat.config.ts` with `HH9` because `test/lib/chain_eips.ts` imported `./network` (and through it `hardhat`) at the top level. That import is now lazy.
+
 - `scripts/bnb/Dockerfile.miner` downloads the bsc `geth` matching the build architecture. Its check was inverted and fetched the arm64 binary on x86_64 hosts.
 
 - `scripts/world_chain/run_world_chain_devnet.sh` gives the devnet 1200 seconds to come up instead of 600 (`WORLD_CHAIN_DEVNET_TIMEOUT_SECS`), prints its progress every minute and the end of `target/devnet/logs/devnet.log` when it gives up. A first boot pulls the 7 GB SP1 image and deploys the proof system, which took longer than 600 seconds even with images cached.
