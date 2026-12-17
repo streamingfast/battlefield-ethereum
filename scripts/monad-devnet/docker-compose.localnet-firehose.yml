@@ -7,14 +7,20 @@ services:
     environment:
       - MONAD_TRACER_LOG=1
     entrypoint: ["/app/fireeth"]
+    # The merger runs in the reader's process. Without it, one-block files are never bundled in
+    # merged blocks, so Firehose only serves the few hundred final blocks its in-memory hub keeps
+    # and a request for older blocks (the `Compare blocks` test starts at the first streamable
+    # block) waits forever.
     command:
       - start
       - reader-node
+      - merger
       - --config-file=
       - --log-to-file=false
       - --data-dir=/data/firehose
       - --common-first-streamable-block=76
       - --common-one-block-store-url=file:///data/firehose/storage/one-blocks
+      - --common-merged-blocks-store-url=file:///data/firehose/storage/merged-blocks
       - --reader-node-path=/app/monad-firehose-tracer
       - --reader-node-data-dir=/data/firehose/reader
       - --reader-node-working-dir=/data/firehose/work
@@ -29,29 +35,6 @@ services:
     ports:
       - "10000:9000"
       - "10102:9102"
-    restart: unless-stopped
-
-  # Without a merger, one-block files are never bundled in merged blocks, so Firehose only serves the
-  # few hundred final blocks its in-memory hub keeps. A request for older blocks (like the
-  # `Compare blocks` test, which starts at the first streamable block) then waits forever.
-  localnet-merger:
-    image: ghcr.io/streamingfast/monad-firehose-tracer:v0.17.1-fh3.1
-    container_name: monad-localnet-merger
-    entrypoint: ["/app/fireeth"]
-    command:
-      - start
-      - merger
-      - --config-file=
-      - --log-to-file=false
-      - --data-dir=/data/merger
-      - --common-first-streamable-block=76
-      - --common-one-block-store-url=file:///data/firehose/storage/one-blocks
-      - --common-merged-blocks-store-url=file:///data/firehose/storage/merged-blocks
-      - --common-forked-blocks-store-url=file:///data/firehose/storage/forked-blocks
-      - --common-index-store-url=file:///data/firehose/storage/index
-      - --merger-grpc-listen-addr=:10012
-    volumes:
-      - ../../localnet-firehose-data:/data/firehose
     restart: unless-stopped
 
   localnet-firehose-api:
