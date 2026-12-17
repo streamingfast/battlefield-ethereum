@@ -41,6 +41,6 @@ The script will:
 
 ## Docker Images
 
-- **monad-execution**: `ghcr.io/streamingfast/monad-execution:73ef8ec`
-- **monad-node**: `ghcr.io/streamingfast/monad-node:eede85a`
-- **monad-rpc**: `ghcr.io/streamingfast/monad-rpc:eede85a`
+- **monad-execution**: `ghcr.io/streamingfast/monad-execution:v0.17.1-fh3.1-3`
+- **monad-node**: `ghcr.io/streamingfast/monad-node:v0.17.1-fh3.1-2`
+- **monad-rpc**: `ghcr.io/streamingfast/monad-rpc:v0.17.1-fh3.1-2`
