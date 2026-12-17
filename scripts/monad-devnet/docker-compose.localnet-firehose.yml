@@ -2,19 +2,25 @@ version: "3.9"
 
 services:
   localnet-firehose:
-    image: ghcr.io/streamingfast/monad-firehose-tracer:v0.16.6-fh3.1
+    image: ghcr.io/streamingfast/monad-firehose-tracer:v0.17.1-fh3.1
     container_name: monad-localnet-extended-firehose
     environment:
       - MONAD_TRACER_LOG=1
     entrypoint: ["/app/fireeth"]
+    # The merger runs in the reader's process. Without it, one-block files are never bundled in
+    # merged blocks, so Firehose only serves the few hundred final blocks its in-memory hub keeps
+    # and a request for older blocks (the `Compare blocks` test starts at the first streamable
+    # block) waits forever.
     command:
       - start
       - reader-node
+      - merger
       - --config-file=
       - --log-to-file=false
       - --data-dir=/data/firehose
       - --common-first-streamable-block=76
       - --common-one-block-store-url=file:///data/firehose/storage/one-blocks
+      - --common-merged-blocks-store-url=file:///data/firehose/storage/merged-blocks
       - --reader-node-path=/app/monad-firehose-tracer
       - --reader-node-data-dir=/data/firehose/reader
       - --reader-node-working-dir=/data/firehose/work
@@ -32,7 +38,7 @@ services:
     restart: unless-stopped
 
   localnet-firehose-api:
-    image: ghcr.io/streamingfast/monad-firehose-tracer:v0.16.6-fh3.1
+    image: ghcr.io/streamingfast/monad-firehose-tracer:v0.17.1-fh3.1
     container_name: monad-localnet-extended-firehose-api
     entrypoint: ["/app/fireeth"]
     command:
@@ -58,7 +64,7 @@ services:
     restart: unless-stopped
 
   localnet-substreams-tier2:
-    image: ghcr.io/streamingfast/monad-firehose-tracer:v0.16.6-fh3.1
+    image: ghcr.io/streamingfast/monad-firehose-tracer:v0.17.1-fh3.1
     container_name: monad-localnet-substreams-tier2
     entrypoint: ["/app/fireeth"]
     command:
@@ -80,7 +86,7 @@ services:
     restart: unless-stopped
 
   localnet-substreams-tier1:
-    image: ghcr.io/streamingfast/monad-firehose-tracer:v0.16.6-fh3.1
+    image: ghcr.io/streamingfast/monad-firehose-tracer:v0.17.1-fh3.1
     container_name: monad-localnet-substreams-tier1
     entrypoint: ["/app/fireeth"]
     command:
